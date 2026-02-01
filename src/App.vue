@@ -1,16 +1,29 @@
 <template>
   <div class="app">
-    <h1>ER图展示工具</h1>
-    
-    <div class="editor">
-      <h2>编辑ER图代码</h2>
-      <textarea v-model="mermaidCode" placeholder="请输入mermaid格式的ER图代码"></textarea>
-      <button @click="renderDiagram">渲染ER图</button>
+    <div class="header">
+      <h1>ER图展示工具</h1>
+      <button class="edit-btn" @click="showModal = true">编辑ER图</button>
     </div>
     
     <div class="preview">
-      <h2>预览</h2>
       <div ref="mermaidContainer"></div>
+    </div>
+    
+    <!-- 编辑弹窗 -->
+    <div v-if="showModal" class="modal-overlay" @click.self="showModal = false">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>编辑ER图代码</h2>
+          <button class="close-btn" @click="showModal = false">×</button>
+        </div>
+        <div class="modal-body">
+          <textarea v-model="mermaidCode" placeholder="请输入mermaid格式的ER图代码"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="cancel-btn" @click="showModal = false">取消</button>
+          <button class="render-btn" @click="renderAndClose">渲染并关闭</button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -48,6 +61,7 @@ const mermaidCode = ref(`erDiagram
     }`)
 
 const mermaidContainer = ref(null)
+const showModal = ref(false)
 
 onMounted(() => {
   // 首次渲染
@@ -69,6 +83,11 @@ const renderDiagram = () => {
     mermaid.run()
   }
 }
+
+const renderAndClose = () => {
+  renderDiagram()
+  showModal.value = false
+}
 </script>
 
 <style scoped>
@@ -81,48 +100,29 @@ const renderDiagram = () => {
   min-height: 100vh;
 }
 
-h1 {
-  text-align: center;
-  color: #333;
-  margin-bottom: 30px;
-}
-
-.editor {
-  background-color: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 20px;
 }
 
-.editor h2 {
+h1 {
   color: #333;
-  margin-bottom: 10px;
+  margin: 0;
 }
 
-.editor textarea {
-  width: 100%;
-  height: 300px;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-family: monospace;
-  font-size: 14px;
-  resize: vertical;
-  margin-bottom: 10px;
-}
-
-.editor button {
+.edit-btn {
   padding: 10px 20px;
   background-color: #4CAF50;
   color: white;
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 14px;
 }
 
-.editor button:hover {
+.edit-btn:hover {
   background-color: #45a049;
 }
 
@@ -131,11 +131,10 @@ h1 {
   padding: 20px;
   border-radius: 8px;
   box-shadow: 0 0 10px rgba(0,0,0,0.1);
-}
-
-.preview h2 {
-  color: #333;
-  margin-bottom: 10px;
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .mermaid {
@@ -144,5 +143,108 @@ h1 {
   padding: 20px;
   background-color: #f9f9f9;
   border-radius: 4px;
+}
+
+/* 弹窗样式 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background-color: white;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 800px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 20px rgba(0,0,0,0.2);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #ddd;
+}
+
+.modal-header h2 {
+  margin: 0;
+  color: #333;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #999;
+}
+
+.close-btn:hover {
+  color: #333;
+}
+
+.modal-body {
+  padding: 20px;
+  flex: 1;
+  overflow: auto;
+}
+
+.modal-body textarea {
+  width: 100%;
+  height: 400px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 20px;
+  border-top: 1px solid #ddd;
+  gap: 10px;
+}
+
+.cancel-btn {
+  padding: 10px 20px;
+  background-color: #f1f1f1;
+  color: #333;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.cancel-btn:hover {
+  background-color: #e0e0e0;
+}
+
+.render-btn {
+  padding: 10px 20px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.render-btn:hover {
+  background-color: #45a049;
 }
 </style>
